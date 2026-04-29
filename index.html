@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محرر الصور الرقمي الاحترافي - النسخة المطورة</title>
+  <style>
+    :root {
+      --bg1: #07111f;
+      --bg2: #111c33;
+      --card: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #eef2ff;
+      --muted: #a7b3d1;
+      --accent: #8b5cf6;
+      --accent2: #22c55e;
+      --warn: #f59e0b;
+      --shadow: 0 18px 60px rgba(0, 0, 0, 0.38);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(139, 92, 246, 0.42), transparent 28%),
+        radial-gradient(circle at top right, rgba(34, 197, 94, 0.20), transparent 24%),
+        radial-gradient(circle at bottom left, rgba(59, 130, 246, 0.18), transparent 30%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+    }
+
+    .app {
+      width: min(1400px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 24px 0 32px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 40px);
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .pill {
+      padding: 11px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .panel-inner { padding: 18px; }
+
+    .upload-box {
+      border: 2px dashed rgba(255, 255, 255, 0.24);
+      border-radius: 22px;
+      padding: 26px;
+      min-height: 180px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.04);
+      transition: 0.22s ease;
+      cursor: pointer;
+    }
+
+    .upload-emoji { font-size: 48px; line-height: 1; }
+    .upload-box h2 { margin: 10px 0 6px; font-size: 21px; }
+    .upload-box p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+      max-width: 520px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      justify-content: center;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease, box-shadow 0.2s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); opacity: 0.92; }
+
+    .btn-primary { background: linear-gradient(135deg, #8b5cf6, #4f46e5); color: white; box-shadow: 0 10px 24px rgba(79, 70, 229, 0.32); }
+    .btn-success { background: linear-gradient(135deg, #22c55e, #16a34a); color: white; box-shadow: 0 10px 24px rgba(34, 197, 94, 0.24); }
+    .btn-warning { background: linear-gradient(135deg, #f59e0b, #f97316); color: white; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.08); color: white; border: 1px solid rgba(255, 255, 255, 0.14); }
+    .btn-dark { background: rgba(15, 23, 42, 0.7); color: white; border: 1px solid rgba(255, 255, 255, 0.12); }
+    .btn-active { background: #22c55e !important; box-shadow: 0 0 15px rgba(34, 197, 94, 0.6); }
+    .btn-undo { background: #3b82f6; color: white; }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    #fileInput { display: none; }
+
+    .preview-wrap {
+      margin-top: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      padding: 14px;
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .canvas-toolbar .left, .canvas-toolbar .right { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .canvas-frame {
+      width: 100%;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #0a1222, #08101d);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
+      min-height: 480px;
+      overflow: auto;
+      position: relative;
+    }
+    .canvas-frame.rotate-mode { cursor: crosshair; outline: 2px solid var(--accent); }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .controls h3 { margin: 0 0 14px; font-size: 18px; }
+
+    .control {
+      margin-bottom: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    .control-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 14px; }
+    .control-top span:last-child { color: #fff; font-weight: 700; min-width: 42px; text-align: left; }
+
+    input[type="range"] { width: 100%; accent-color: #8b5cf6; cursor: pointer; }
+
+    .switch-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toggle {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 11px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08); cursor: pointer; font-size: 14px;
+    }
+
+    .premium-section {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(139,92,246,0.16), rgba(34,197,94,0.10));
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .premium-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .premium-title span {
+      color: #a7b3d1;
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .premium-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .premium-grid button { width: 100%; }
+
+    .compare-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 14, 0.72);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 18px;
+    }
+
+    .compare-card {
+      width: min(1100px, 100%);
+      background: rgba(10, 16, 29, 0.92);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+      overflow: hidden;
+    }
+
+    .compare-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      color: white;
+    }
+
+    .compare-head .small {
+      color: #a7b3d1;
+      font-size: 12px;
+    }
+
+    .compare-stage {
+      position: relative;
+      width: 100%;
+      height: min(68vh, 720px);
+      background: #07111f;
+      overflow: hidden;
+    }
+
+    .compare-stage img,
+    .compare-stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .compare-stage canvas {
+      clip-path: inset(0 50% 0 0);
+    }
+
+    .compare-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      transform: translateX(-50%);
+      background: #ffffff;
+      box-shadow: 0 0 18px rgba(255,255,255,0.9);
+      pointer-events: none;
+    }
+
+    .compare-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8b5cf6, #22c55e);
+      border: 3px solid white;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.35);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 18px;
+    }
+
+    .compare-footer {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 14px 16px 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      flex-wrap: wrap;
+    }
+
+    .compare-footer input[type="range"] {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .pulse-btn {
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 0 rgba(34,197,94,0); }
+      50% { box-shadow: 0 0 18px rgba(34,197,94,0.35); }
+      100% { box-shadow: 0 0 0 rgba(34,197,94,0); }
+    }
+
+    @media (max-width: 1060px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) {
+      .mini-grid, .premium-grid, .switch-row { grid-template-columns: 1fr; }
+      .canvas-frame { min-height: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1>محرر الصور الرقمي الاحترافي</h1>
+        <p>تعديل فوري وسريع باستخدام تقنيات المعالجة الحديثة.</p>
+      </div>
+      <div class="pill">V3.0 - Manual Rotation Enabled</div>
+    </div>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="panel-inner">
+          <div id="dropZone" class="upload-box">
+            <div>
+              <div class="upload-emoji">🖼️</div>
+              <h2>ارفع الصورة أو اسحبها هنا</h2>
+              <div class="btn-row">
+                <button class="btn-primary" id="uploadBtn">رفع صورة</button>
+                <button class="btn-ghost" id="sampleBtn">صورة تجريبية</button>
+              </div>
+            </div>
+          </div>
+
+          <input id="fileInput" type="file" accept="image/*" />
+
+          <div class="preview-wrap">
+            <div class="canvas-toolbar">
+              <div class="left">
+                <button class="btn-undo" id="undoBtn">↩ تراجع</button>
+                <button class="btn-dark" id="rotateLeftBtn">↺ 90°</button>
+                <button class="btn-dark" id="rotateRightBtn">↻ 90°</button>
+                <button class="btn-dark" id="manualRotateToggle">🔄 تدوير يدوي (إيقاف)</button>
+                <button class="btn-dark" id="flipHBtn">⇋ قلب أفقي</button>
+                <button class="btn-dark" id="flipVBtn">⇎ قلب رأسي</button>
+              </div>
+              <div class="right">
+                <button class="btn-warning" id="resetBtn">إعادة ضبط المصنع</button>
+                <button class="btn-success" id="downloadBtn">تنزيل الصورة</button>
+              </div>
+            </div>
+
+            <div class="canvas-frame" id="canvasFrame">
+              <canvas id="canvas"></canvas>
+            </div>
+            <div class="status" id="status" style="margin-top:10px; color:var(--muted); font-size:13px;">* تلميح: فعل التدوير اليدوي واسحب الماوس فوق الصورة.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel controls">
+        <div class="panel-inner">
+          <h3>أدوات التعديل</h3>
+          <div class="switch-row">
+            <label class="toggle"><span>أبيض وأسود</span><input id="grayscale" type="checkbox" /></label>
+            <label class="toggle"><span>سيبيا</span><input id="sepia" type="checkbox" /></label>
+            <label class="toggle"><span>عكس الألوان</span><input id="invert" type="checkbox" /></label>
+            <label class="toggle"><span>إطار</span><input id="frame" type="checkbox" /></label>
+          </div>
+
+          <div class="control"><div class="control-top"><span>الإضاءة</span><span id="brightnessVal">100</span></div><input id="brightness" type="range" min="0" max="200" value="100" /></div>
+          <div class="control"><div class="control-top"><span>التباين</span><span id="contrastVal">100</span></div><input id="contrast" type="range" min="0" max="200" value="100" /></div>
+          <div class="control"><div class="control-top"><span>التشبع</span><span id="saturationVal">100</span></div><input id="saturation" type="range" min="0" max="200" value="100" /></div>
+          <div class="control"><div class="control-top"><span>التمويه</span><span id="blurVal">0</span></div><input id="blur" type="range" min="0" max="20" value="0" /></div>
+          <div class="control"><div class="control-top"><span>تدوير دقيق (درجات)</span><span id="fineRotationVal">0</span></div><input id="fineRotation" type="range" min="-180" max="180" value="0" /></div>
+          <div class="control"><div class="control-top"><span>الزوم</span><span id="zoomVal">100</span></div><input id="zoom" type="range" min="10" max="200" value="100" /></div>
+          <div class="control"><div class="control-top"><span>ظلال محيطية</span><span id="vignetteVal">0</span></div><input id="vignette" type="range" min="0" max="100" value="0" /></div>
+
+          <div class="mini-grid">
+            <button class="btn-ghost" id="cinematicBtn">تأثير سينمائي</button>
+            <button class="btn-ghost" id="resetFiltersBtn" style="background: rgba(239, 68, 68, 0.2); color: #f87171;">مسح الكل (Reset)</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="compareBackdrop" class="compare-backdrop">
+    <div class="compare-card">
+      <div class="compare-head">
+        <div>
+          <div style="font-size:16px;font-weight:700;">مقارنة قبل / بعد</div>
+          <div class="small">حرّك الشريط لمشاهدة النتيجة الأصلية مقابل المعدلة</div>
+        </div>
+        <button id="closeCompare" class="btn-ghost">إغلاق</button>
+      </div>
+      <div class="compare-stage" id="compareStage">
+        <img id="compareOriginal" alt="original">
+        <canvas id="compareEdited"></canvas>
+        <div class="compare-handle" id="compareHandle">
+          <div class="compare-knob">↔</div>
+        </div>
+      </div>
+      <div class="compare-footer">
+        <input type="range" id="compareSlider" min="0" max="100" value="50">
+        <button id="refreshCompare" class="btn-dark">تحديث المقارنة</button>
+        <button id="saveCurrent" class="btn-success">حفظ نسخة PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const canvasFrame = document.getElementById('canvasFrame');
+    const rotateToggle = document.getElementById('manualRotateToggle');
+    const compareBackdrop = document.getElementById('compareBackdrop');
+    const compareOriginal = document.getElementById('compareOriginal');
+    const compareEdited = document.getElementById('compareEdited');
+    const compareHandle = document.getElementById('compareHandle');
+    const compareSlider = document.getElementById('compareSlider');
+    const compareStage = document.getElementById('compareStage');
+
+    const controls = {
+      brightness: document.getElementById('brightness'),
+      contrast: document.getElementById('contrast'),
+      saturation: document.getElementById('saturation'),
+      blur: document.getElementById('blur'),
+      fineRotation: document.getElementById('fineRotation'),
+      zoom: document.getElementById('zoom'),
+      vignette: document.getElementById('vignette'),
+      grayscale: document.getElementById('grayscale'),
+      sepia: document.getElementById('sepia'),
+      invert: document.getElementById('invert'),
+      frame: document.getElementById('frame')
+    };
+
+    const labels = {};
+    Object.keys(controls).forEach(key => {
+      const label = document.getElementById(key + 'Val');
+      if (label) labels[key] = label;
+    });
+
+    let img = new Image();
+    let imageLoaded = false;
+    let baseRotation = 0;
+    let manualRotation = 0;
+    let flipX = 1;
+    let flipY = 1;
+    let history = [];
+    let isRotateMode = false;
+    let isDragging = false;
+    let startAngle = 0;
+    let rotationAtStart = 0;
+    let originalSnapshot = null;
+    let compareOpen = false;
+    let compareTimer = null;
+
+    const baseCanvas = document.createElement('canvas');
+    const baseCtx = baseCanvas.getContext('2d');
+
+    function saveState() {
+      const state = {
+        baseRotation, manualRotation, flipX, flipY,
+        values: {}
+      };
+      Object.keys(controls).forEach(key => {
+        state.values[key] = controls[key].type === 'checkbox' ? controls[key].checked : controls[key].value;
+      });
+      history.push(JSON.stringify(state));
+      if (history.length > 30) history.shift();
+    }
+
+    function updateLabels() {
+      Object.keys(labels).forEach(key => {
+        labels[key].textContent = controls[key].value;
+      });
+    }
+
+    function getMouseAngle(e) {
+      const rect = canvas.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      return Math.atan2(e.clientY - centerY, e.clientX - centerX);
+    }
+
+    canvas.onmousedown = (e) => {
+      if (!isRotateMode || !imageLoaded) return;
+      saveState();
+      isDragging = true;
+      startAngle = getMouseAngle(e);
+      rotationAtStart = manualRotation;
+    };
+
+    window.onmousemove = (e) => {
+      if (!isDragging) return;
+      const currentAngle = getMouseAngle(e);
+      manualRotation = rotationAtStart + (currentAngle - startAngle);
+      renderAll();
+    };
+
+    window.onmouseup = () => isDragging = false;
+
+    function renderAll() {
+      if (!imageLoaded) return;
+
+      const zoom = Number(controls.zoom.value) / 100;
+      const fineRot = Number(controls.fineRotation.value) * (Math.PI / 180);
+      const totalRotation = baseRotation + fineRot + manualRotation;
+
+      const fitScale = Math.min(800 / baseCanvas.width, 600 / baseCanvas.height, 1);
+      const finalScale = fitScale * zoom;
+
+      canvas.width = baseCanvas.width * fitScale;
+      canvas.height = baseCanvas.height * fitScale;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+
+      let filterString = `brightness(${controls.brightness.value}%) contrast(${controls.contrast.value}%) saturate(${controls.saturation.value}%) blur(${controls.blur.value}px)`;
+      if (controls.grayscale.checked) filterString += ' grayscale(100%)';
+      if (controls.sepia.checked) filterString += ' sepia(100%)';
+      if (controls.invert.checked) filterString += ' invert(100%)';
+      ctx.filter = filterString;
+
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.scale(flipX, flipY);
+      ctx.rotate(totalRotation);
+
+      const dw = baseCanvas.width * finalScale;
+      const dh = baseCanvas.height * finalScale;
+      ctx.drawImage(baseCanvas, -dw / 2, -dh / 2, dw, dh);
+
+      ctx.restore();
+
+      if (controls.vignette.value > 0) {
+        const v = controls.vignette.value / 100;
+        const grad = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, Math.max(canvas.width, canvas.height));
+        grad.addColorStop(0, 'transparent');
+        grad.addColorStop(1, `rgba(0,0,0,${v})`);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      if (controls.frame.checked) {
+        ctx.strokeStyle = 'white';
+        ctx.lineWidth = 15;
+        ctx.strokeRect(0, 0, canvas.width, canvas.height);
+      }
+
+      if (compareOpen) refreshCompareView();
+    }
+
+    function captureOriginalSnapshot() {
+      if (!imageLoaded) return;
+      setTimeout(() => {
+        if (!originalSnapshot) {
+          try {
+            originalSnapshot = canvas.toDataURL('image/png');
+          } catch (e) {}
+        }
+        if (compareOpen) refreshCompareView();
+      }, 200);
+    }
+
+    function toggleRotateMode() {
+      isRotateMode = !isRotateMode;
+      rotateToggle.classList.toggle('btn-active');
+      canvasFrame.classList.toggle('rotate-mode');
+      rotateToggle.textContent = isRotateMode ? '🔄 التدوير اليدوي (نشط)' : '🔄 تدوير يدوي (إيقاف)';
+    }
+
+    function resetFiltersOnly() {
+      saveState();
+      controls.brightness.value = 100;
+      controls.contrast.value = 100;
+      controls.saturation.value = 100;
+      controls.blur.value = 0;
+      controls.fineRotation.value = 0;
+      controls.vignette.value = 0;
+      controls.grayscale.checked = false;
+      controls.sepia.checked = false;
+      controls.invert.checked = false;
+      controls.frame.checked = false;
+      baseRotation = 0;
+      manualRotation = 0;
+      flipX = 1;
+      flipY = 1;
+      updateLabels();
+      renderAll();
+      captureOriginalSnapshot();
+    }
+
+    function undo() {
+      if (history.length === 0) return;
+      const lastState = JSON.parse(history.pop());
+      baseRotation = lastState.baseRotation;
+      manualRotation = lastState.manualRotation || 0;
+      flipX = lastState.flipX;
+      flipY = lastState.flipY;
+      Object.keys(lastState.values).forEach(key => {
+        if (controls[key].type === 'checkbox') controls[key].checked = lastState.values[key];
+        else controls[key].value = lastState.values[key];
+      });
+      updateLabels();
+      renderAll();
+    }
+
+    function savePNG() {
+      const link = document.createElement('a');
+      link.download = 'edited_photo_premium.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function openCompare() {
+      if (!originalSnapshot) captureOriginalSnapshot();
+      compareOpen = true;
+      compareBackdrop.style.display = 'flex';
+      refreshCompareView();
+      if (compareTimer) clearInterval(compareTimer);
+      compareTimer = setInterval(() => {
+        if (compareOpen) refreshCompareView();
+      }, 300);
+    }
+
+    function closeCompare() {
+      compareOpen = false;
+      compareBackdrop.style.display = 'none';
+      if (compareTimer) clearInterval(compareTimer);
+      compareTimer = null;
+    }
+
+    function syncCompareSlider() {
+      const val = Number(compareSlider.value);
+      compareEdited.style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+      compareHandle.style.left = `${val}%`;
+    }
+
+    function refreshCompareView() {
+      if (!compareOpen || !canvas.width || !canvas.height) return;
+      if (originalSnapshot) compareOriginal.src = originalSnapshot;
+      compareEdited.width = canvas.width;
+      compareEdited.height = canvas.height;
+      const ectx = compareEdited.getContext('2d');
+      ectx.clearRect(0, 0, compareEdited.width, compareEdited.height);
+      ectx.drawImage(canvas, 0, 0);
+      syncCompareSlider();
+    }
+
+    function applyPreset(preset) {
+      saveState();
+      if (preset === 'smart') {
+        controls.brightness.value = 108;
+        controls.contrast.value = 112;
+        controls.saturation.value = 114;
+        controls.blur.value = 0;
+        controls.vignette.value = 8;
+        controls.grayscale.checked = false;
+        controls.sepia.checked = false;
+        controls.invert.checked = false;
+        controls.frame.checked = false;
+        document.getElementById('status').textContent = 'تم تطبيق التحسين الذكي.';
+      }
+      if (preset === 'cinema') {
+        controls.brightness.value = 102;
+        controls.contrast.value = 124;
+        controls.saturation.value = 96;
+        controls.blur.value = 1;
+        controls.vignette.value = 24;
+        controls.grayscale.checked = false;
+        controls.sepia.checked = true;
+        controls.invert.checked = false;
+        controls.frame.checked = true;
+        document.getElementById('status').textContent = 'تم تطبيق الطابع السينمائي.';
+      }
+      if (preset === 'portrait') {
+        controls.brightness.value = 110;
+        controls.contrast.value = 104;
+        controls.saturation.value = 108;
+        controls.blur.value = 0;
+        controls.vignette.value = 10;
+        controls.grayscale.checked = false;
+        controls.sepia.checked = false;
+        controls.invert.checked = false;
+        controls.frame.checked = false;
+        document.getElementById('status').textContent = 'تم تطبيق لمسة البورتريه.';
+      }
+      if (preset === 'vivid') {
+        controls.brightness.value = 106;
+        controls.contrast.value = 116;
+        controls.saturation.value = 128;
+        controls.blur.value = 0;
+        controls.vignette.value = 6;
+        controls.grayscale.checked = false;
+        controls.sepia.checked = false;
+        controls.invert.checked = false;
+        controls.frame.checked = false;
+        document.getElementById('status').textContent = 'تم تعزيز الألوان.';
+      }
+      updateLabels();
+      renderAll();
+      captureOriginalSnapshot();
+    }
+
+    function buildPremiumSection() {
+      const panel = document.querySelector('.controls .panel-inner');
+      const miniGrid = panel.querySelector('.mini-grid');
+
+      const premium = document.createElement('div');
+      premium.className = 'premium-section';
+      premium.innerHTML = `
+        <div class="premium-title">
+          <div>إضافات احترافية</div>
+          <span>لمسة تبهر الدكتور</span>
+        </div>
+        <div class="premium-grid">
+          <button class="btn-primary pulse-btn" id="openCompareBtn">👁️ قبل / بعد</button>
+          <button class="btn-dark" id="smartBtn">✨ تحسين ذكي</button>
+          <button class="btn-dark" id="cinemaProBtn">🎬 طابع سينمائي</button>
+          <button class="btn-dark" id="portraitBtn">👤 بورتريه ناعم</button>
+          <button class="btn-dark" id="vividBtn">🌈 ألوان حيوية</button>
+          <button class="btn-success" id="savePngBtn">💾 حفظ PNG</button>
+        </div>
+      `;
+      panel.insertBefore(premium, miniGrid.nextSibling);
+
+      document.getElementById('openCompareBtn').onclick = () => compareOpen ? closeCompare() : openCompare();
+      document.getElementById('smartBtn').onclick = () => applyPreset('smart');
+      document.getElementById('cinemaProBtn').onclick = () => applyPreset('cinema');
+      document.getElementById('portraitBtn').onclick = () => applyPreset('portrait');
+      document.getElementById('vividBtn').onclick = () => applyPreset('vivid');
+      document.getElementById('savePngBtn').onclick = savePNG;
+    }
+
+    rotateToggle.onclick = toggleRotateMode;
+
+    document.getElementById('resetFiltersBtn').onclick = resetFiltersOnly;
+
+    document.getElementById('undoBtn').onclick = undo;
+
+    Object.values(controls).forEach(c => {
+      c.onmousedown = () => saveState();
+      c.oninput = () => {
+        updateLabels();
+        renderAll();
+      };
+    });
+
+    document.getElementById('rotateLeftBtn').onclick = () => { saveState(); baseRotation -= Math.PI / 2; renderAll(); captureOriginalSnapshot(); };
+    document.getElementById('rotateRightBtn').onclick = () => { saveState(); baseRotation += Math.PI / 2; renderAll(); captureOriginalSnapshot(); };
+    document.getElementById('flipHBtn').onclick = () => { saveState(); flipX *= -1; renderAll(); captureOriginalSnapshot(); };
+    document.getElementById('flipVBtn').onclick = () => { saveState(); flipY *= -1; renderAll(); captureOriginalSnapshot(); };
+
+    document.getElementById('uploadBtn').onclick = () => fileInput.click();
+    fileInput.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        img = new Image();
+        img.onload = () => {
+          baseCanvas.width = img.naturalWidth;
+          baseCanvas.height = img.naturalHeight;
+          baseCtx.clearRect(0, 0, baseCanvas.width, baseCanvas.height);
+          baseCtx.drawImage(img, 0, 0);
+          imageLoaded = true;
+          history = [];
+          renderAll();
+          originalSnapshot = canvas.toDataURL('image/png');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById('sampleBtn').onclick = () => {
+      baseCanvas.width = 800;
+      baseCanvas.height = 500;
+      baseCtx.clearRect(0, 0, baseCanvas.width, baseCanvas.height);
+      baseCtx.fillStyle = '#4f46e5';
+      baseCtx.fillRect(0, 0, 800, 500);
+      baseCtx.fillStyle = 'white';
+      baseCtx.font = 'bold 40px Arial';
+      baseCtx.textAlign = 'center';
+      baseCtx.fillText('صورة تجريبية - اختبر التدوير', 400, 250);
+      imageLoaded = true;
+      history = [];
+      renderAll();
+      originalSnapshot = canvas.toDataURL('image/png');
+    };
+
+    document.getElementById('cinematicBtn').onclick = () => {
+      saveState();
+      controls.contrast.value = 130;
+      controls.saturation.value = 80;
+      controls.vignette.value = 40;
+      updateLabels();
+      renderAll();
+      captureOriginalSnapshot();
+    };
+
+    document.getElementById('resetBtn').onclick = () => location.reload();
+    document.getElementById('downloadBtn').onclick = savePNG;
+
+    document.getElementById('closeCompare').onclick = closeCompare;
+    document.getElementById('refreshCompare').onclick = refreshCompareView;
+    compareSlider.oninput = syncCompareSlider;
+    compareBackdrop.addEventListener('click', (e) => {
+      if (e.target === compareBackdrop) closeCompare();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && compareOpen) closeCompare();
+    });
+
+    buildPremiumSection();
+    updateLabels();
+  </script>
+</body>
+</html>
